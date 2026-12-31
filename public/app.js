@@ -14,6 +14,12 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let token=localStorage.getItem('wordSprintToken')||'',data=null,page='home',quiz=null,pending=null,allWords=null;
 const $=s=>document.querySelector(s);
 async function api(path,body){
+ const scriptUrl=window.WORD_SPRINT_CONFIG?.scriptUrl;
+ if(scriptUrl){
+  const r=await fetch(scriptUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:path,token,...(body||{})})});
+  const result=await r.json();if(result.error)throw Error(result.error);return result;
+ }
+ if(location.hostname.endsWith('github.io'))throw Error('網站尚未連接 Google 試算表。');
  const r=await fetch('/api/'+path,{method:body===undefined?'GET':'POST',headers:{...(token?{Authorization:'Bearer '+token}:{}),...(body!==undefined?{'Content-Type':'application/json'}:{})},...(body!==undefined?{body:JSON.stringify(body)}:{})});
  const result=await r.json();if(!r.ok)throw Error(result.error||'連線失敗');return result;
 }
@@ -36,7 +42,7 @@ function rankCard(limit=100){
  rows.slice(0,limit).map((r,i)=>'<div class="rank-row"><span class="rank-num '+(['first','second','third'][i]||'')+'">'+String(i+1).padStart(2,'0')+'</span><div class="student-cell">'+avatar(r.name,i)+'<div><b>'+esc(r.name)+(r.isMe?' · 我':'')+'</b><small>'+esc(r.class)+'</small></div></div><div class="score">'+r.score+'<small>分</small></div></div>').join('')+'</div>'+
  (demo?'<p class="demo-note">目前顯示示範資料，完成本週挑戰後將顯示實際排名。</p>':'');
 }
-function hero(){return '<section class="hero"><div class="hero-copy"><span class="week-tag">本週開放中</span><h2>每週單字挑戰</h2><p>挑戰 10 道英文單字題，累積分數登上排行榜！</p><button class="primary" data-start="weekly">開始挑戰 '+icon('arrow')+'</button><span class="hero-meta">10 題 · 最高 100 分</span></div><img class="hero-art" src="/trophy.svg" alt=""></section>'}
+function hero(){return '<section class="hero"><div class="hero-copy"><span class="week-tag">本週開放中</span><h2>每週單字挑戰</h2><p>挑戰 10 道英文單字題，累積分數登上排行榜！</p><button class="primary" data-start="weekly">開始挑戰 '+icon('arrow')+'</button><span class="hero-meta">10 題 · 最高 100 分</span></div><img class="hero-art" src="./trophy.svg" alt=""></section>'}
 function home(){
  const w=data.week,done=data.history.filter(r=>r.week===w.key&&r.mode==='weekly');
  return '<div class="intro"><div><div class="eyebrow">LEARNING DASHBOARD</div><h1>挑戰總覽</h1><p>準備好迎接這週的單字挑戰了嗎？</p></div><div class="date-chip">'+icon('calendar')+dateText(w.key)+' – '+dateText(w.end)+'</div></div>'+
