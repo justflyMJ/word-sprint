@@ -19,7 +19,7 @@ async function api(path,body){
   const r=await fetch(scriptUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:path,token,...(body||{})})});
   const result=await r.json();if(result.error)throw Error(result.error);return result;
  }
- if(location.hostname.endsWith('github.io'))throw Error('網站尚未連接 Google 試算表。');
+ if(location.hostname.endsWith('github.io'))return previewApi(path,body||{},token);
  const r=await fetch('/api/'+path,{method:body===undefined?'GET':'POST',headers:{...(token?{Authorization:'Bearer '+token}:{}),...(body!==undefined?{'Content-Type':'application/json'}:{})},...(body!==undefined?{body:JSON.stringify(body)}:{})});
  const result=await r.json();if(!r.ok)throw Error(result.error||'連線失敗');return result;
 }
@@ -27,6 +27,11 @@ function toast(msg){const el=$('#toast');el.textContent=msg;el.style.display='bl
 function avatar(name,i=0){const [bg,fg]=colors[i%colors.length];return '<span class="avatar" style="background:'+bg+';color:'+fg+'">'+esc([...name][0]||'學')+'</span>'}
 function dateText(s){const [y,m,d]=s.split('-');return Number(m)+'/'+Number(d)}
 function renderShell(){
+ if(location.hostname.endsWith('github.io')&&!window.WORD_SPRINT_CONFIG?.scriptUrl&&!$('#preview-notice')){
+  const notice=document.createElement('div');notice.id='preview-notice';notice.textContent='本機試用模式 · 成績僅保存在此瀏覽器，尚未同步至 Google 試算表。';
+  notice.style.cssText='background:#fff1cb;color:#694a13;padding:10px 18px;font-size:14px;text-align:center';
+  document.querySelector('main').prepend(notice);
+ }
  $('#nav').innerHTML=navItems.map(([id,label,ic])=>'<button class="nav-item '+(page===id?'active':'')+'" data-page="'+id+'">'+icon(ic)+label+'</button>').join('');
  $('#crumb').textContent=navItems.find(n=>n[0]===page)?.[1]||'挑戰測驗';
  const me=data?.me;
