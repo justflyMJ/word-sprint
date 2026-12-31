@@ -130,4 +130,8 @@ document.addEventListener('submit',async e=>{
 });
 $('#dialog').addEventListener('cancel',()=>{pending=null});
 window.addEventListener('hashchange',()=>{const p=location.hash.slice(1);if(page!=='quiz'&&p!==page&&navItems.some(n=>n[0]===p)){page=p;render().catch(e=>toast(e.message))}});
-(async()=>{try{await refresh();const p=location.hash.slice(1);page=navItems.some(n=>n[0]===p)?p:'home';await render()}catch(e){$('#content').innerHTML='<div class="card empty">無法連線至伺服器，請重新整理頁面。</div>'}})();
+(async()=>{try{await refresh();const p=location.hash.slice(1);page=navItems.some(n=>n[0]===p)?p:'home';await render()}catch(e){
+ console.error('Word Sprint startup:',e);
+ $('#content').innerHTML='<div class="card empty">網站資料載入失敗。請重新載入最新版。<div class="actions" style="justify-content:center"><button class="primary" id="reload-site">重新載入</button></div></div>';
+ $('#reload-site').onclick=()=>{const url=new URL(location.href);url.searchParams.set('refresh',Date.now());location.replace(url.href)};
+}})();
