@@ -34,6 +34,17 @@ node --test server.test.js
 
 測試使用獨立的暫存資料庫，涵蓋身分、測驗、重複送出防護、成績與排行榜。
 
+## Cloudflare 公開部署
+
+專案另提供 Cloudflare Worker 與 D1 版本，供跨裝置共用成績。
+
+1. 在 Cloudflare 建立 D1 資料庫，記下資料庫 ID。
+2. 在 `wrangler.jsonc` 加入 `d1_databases`，其項目設定 `binding` 為 `DB`、`database_name` 為資料庫名稱、`database_id` 為實際 ID。
+3. 使用 Workers Builds 連接此 GitHub 倉庫。部署指令為 `npx wrangler@4 deploy`。Wrangler 會執行 `node build-worker.js` 建置前端資源。
+4. 首次 API 請求會建立資料表。部署後使用 Worker 的 `workers.dev` 網址。
+
+請勿將 API token、登入憑證或學生資料庫提交至 GitHub。資料庫 ID 可放在 Wrangler 設定中。
+
 ## 部署注意
 
 此版本適合受控的課堂試用。學生身分採自行建立的復原碼，尚無教師管理、校方帳號驗證、成績審核或防作弊機制。公開上網前應加入 HTTPS、存取控制、速率限制、備份與個資管理流程。排行榜會向站內使用者顯示學生填寫的名稱與班級，建議使用暱稱。

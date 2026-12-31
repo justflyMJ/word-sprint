@@ -1,0 +1,7 @@
+{
+  "name": "word-sprint",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-31",
+  "workers_dev": true,
+  "build": { "command": "node build-worker.js" }
+}
